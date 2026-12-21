@@ -234,12 +234,14 @@ function normalize(saved) {
 
 function isRoundPlatform(platform) { return platform === 'chalk' || platform === 'gabbro'; }
 
-// The slots the face draws under this layout: the banner is classic only, the
-// two column middles six only.
-function liveSlots(s) {
-  return s.LAYOUT ? ['BLOCK_MID_LEFT', 'BLOCK_TOP_LEFT', 'BLOCK_BOTTOM_LEFT',
-    'BLOCK_TOP_RIGHT', 'BLOCK_BOTTOM_RIGHT', 'BLOCK_MID_RIGHT']
-    : ['BLOCK_BAND', 'BLOCK_TOP_LEFT', 'BLOCK_BOTTOM_LEFT', 'BLOCK_TOP_RIGHT', 'BLOCK_BOTTOM_RIGHT'];
+// The slots the face draws under this layout, top to bottom, left to right as
+// they sit on the face: the banner is classic only, the two column middles six
+// only (on a round face they are the strips above and below the grid).
+function liveSlots(s, round) {
+  var TL = 'BLOCK_TOP_LEFT', TR = 'BLOCK_TOP_RIGHT', BL = 'BLOCK_BOTTOM_LEFT', BR = 'BLOCK_BOTTOM_RIGHT';
+  if (!s.LAYOUT) { return s.YEAR_TOP ? ['BLOCK_BAND', TL, TR, BL, BR] : [TL, TR, BL, BR, 'BLOCK_BAND']; }
+  return round ? ['BLOCK_MID_LEFT', TL, TR, BL, BR, 'BLOCK_MID_RIGHT']
+    : [TL, TR, 'BLOCK_MID_LEFT', 'BLOCK_MID_RIGHT', BL, BR];
 }
 
 // What a slot may hold: the banner takes the pill blocks; so do the two middles

@@ -30,6 +30,8 @@
   }
   function slotIndex(key) { return catalog.SLOT_KEYS.indexOf(key); }
 
+  var BACK = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>';
+  var CLOSE = '<button type="button" class="close" data-close aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#d4d4d4" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
   var CHEVRON = '<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a3a3a3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
 
   // --- Drawing the face ----------------------------------------------------
@@ -104,16 +106,40 @@
       swatch(draw, key, { scale: 1.9 }) + '<span>' + esc(label) + '</span></button>';
   }
 
-  // With no block picked, the Face tab lists what's on the face; a row picks
-  // its block, same as tapping it on the preview.
+  // With no block picked, the Face tab lists what's on the face, laid out in
+  // two columns like the face itself (the banner and the round strips span
+  // both); a tile picks its block, same as tapping it on the preview.
   function slotList() {
-    return '<div class="stack"><h2>Blocks on this face</h2><div class="card">' +
-      catalog.liveSlots(S).map(function (key) {
-        return '<button type="button" class="row" data-slot="' + key + '">' +
-          '<span class="face-mini">' + swatch(S[key], key, { scale: 1 }) + '</span>' +
-          '<span class="grow"><b>' + esc(slotName(key)) + '</b><small>' + esc(catalog.BLOCKS[S[key]].label) + '</small></span>' +
-          CHEVRON + '</button>';
+    return '<div class="stack"><h2>Blocks on this face</h2><div class="slots">' +
+      catalog.liveSlots(S, round).map(function (key) {
+        var wide = key === 'BLOCK_BAND' || (round && S.LAYOUT && (key === 'BLOCK_MID_LEFT' || key === 'BLOCK_MID_RIGHT'));
+        return '<button type="button" class="tile slot' + (wide ? ' wide' : '') + '" data-slot="' + key + '">' +
+          swatch(S[key], key, { scale: 1.4 }) +
+          '<span><b>' + esc(slotName(key)) + '</b><small>' + esc(catalog.BLOCKS[S[key]].label) + '</small></span></button>';
       }).join('') + '</div></div>';
+  }
+
+  // The block picker, shown in the bottom sheet: category chips over the tiles
+  // that fit the selected slot.
+  function blockPicker(key) {
+    var allows = catalog.slotAllows(key, S, platform);
+    var ids = catalog.ORDER.filter(function (v) {
+      return allows(v) && !folded(v) && (ui.cat === 'all' || catalog.BLOCKS[v].cat === ui.cat);
+    });
+    var big = ids.filter(catalog.isBig), small = ids.filter(function (v) { return !catalog.isBig(v); });
+    var html = '<div class="chips" role="group" aria-label="Block categories">' +
+      catalog.CATEGORIES.map(function (c) {
+        return '<button type="button" data-cat="' + c[0] + '" aria-pressed="' + (ui.cat === c[0]) + '">' + c[1] + '</button>';
+      }).join('') + '</div><div class="sheet-body">';
+    if (big.length) {
+      html += '<p class="kind">Big</p><div class="tiles">' + big.map(function (v) { return tileHtml(v, key); }).join('') + '</div>';
+    }
+    if (small.length) {
+      html += '<p class="kind">' + (big.length ? 'Short' : 'Blocks') + '</p><div class="tiles">' +
+        small.map(function (v) { return tileHtml(v, key); }).join('') + '</div>';
+    }
+    if (!ids.length) { html += '<p class="note">Nothing in this category fits here.</p>'; }
+    return html + '</div>';
   }
 
   function drawEditor() {
@@ -121,28 +147,28 @@
     var key = ui.sel;
     if (!key) { host.innerHTML = slotList(); return; }
     var allows = catalog.slotAllows(key, S, platform);
-    var ids = catalog.ORDER.filter(function (v) {
-      return allows(v) && !folded(v) && (ui.cat === 'all' || catalog.BLOCKS[v].cat === ui.cat);
-    });
-    var big = ids.filter(catalog.isBig), small = ids.filter(function (v) { return !catalog.isBig(v); });
     var cur = S[key], i = slotIndex(key);
     var group = catalog.VARIATION_OF[cur];
     var title = catalog.BLOCKS[group ? group.options[0][0] : cur].label;
 
-    var html = '<div class="block stack">' +
+    var html = '<div class="stack">' +
+      '<button type="button" class="link back" data-back>' + BACK + 'All blocks</button>' +
       '<div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px">' +
       '<h2>' + esc(slotName(key)) + '</h2><span class="sub">' +
       (allows(7) && !allows(2) ? 'Short blocks only' : (catalog.isBig(cur) ? 'Big block' : 'Short block')) +
       '</span></div>';
 
     // What the placed block can be tuned to.
-    html += '<div class="card options"><h3>' + esc(title) + '</h3>';
+    html += '<div class="card options"><div class="head-row"><h3>' + esc(title) + '</h3>' +
+      '<button type="button" class="link" data-sheet="BLOCKS" aria-haspopup="dialog">Change block</button></div>';
     var opts = group ? group.options.filter(function (o) { return allows(o[0]); }) : [];
     if (opts.length > 1) {
-      html += '<div class="field"><span class="label" id="var-label">' + esc(group.name) + '</span>' +
-        '<div class="seg inset" role="group" aria-labelledby="var-label">' + opts.map(function (o) {
+      // Sized like the Panel color row: name left, a small switch right (it
+      // wraps under the name when the options don't fit beside it).
+      html += '<div class="field"><div class="opt-row"><b id="var-label">' + esc(group.name) + '</b>' +
+        '<div class="seg inset compact" role="group" aria-labelledby="var-label">' + opts.map(function (o) {
           return '<button type="button" data-block="' + o[0] + '" aria-pressed="' + (o[0] === cur) + '">' + esc(o[1]) + '</button>';
-        }).join('') + '</div>';
+        }).join('') + '</div></div>';
       if (group.name === 'Type') {
         html += '<span class="note">Auto shows whichever comes next, and switches the minute it goes by.</span>';
       }
@@ -164,23 +190,7 @@
     html += '<button type="button" class="row" data-sheet="' + catalog.PANEL_KEYS[i] + '" aria-haspopup="dialog">' +
       '<span class="grow"><b style="font-size:15px">Panel color</b></span>' +
       '<span class="chip" style="background:' + hex(S[catalog.PANEL_KEYS[i]]) + '"></span>' + CHEVRON + '</button>';
-    html += '</div>';
-    html += '<h3 style="margin-top:12px">Choose a block</h3>';
-    html += '<div class="chips" role="group" aria-label="Block categories">' +
-      catalog.CATEGORIES.map(function (c) {
-        return '<button type="button" data-cat="' + c[0] + '" aria-pressed="' + (ui.cat === c[0]) + '">' + c[1] + '</button>';
-      }).join('') + '</div>';
-
-    if (big.length) {
-      html += '<p class="kind">Big</p><div class="tiles">' + big.map(function (v) { return tileHtml(v, key); }).join('') + '</div>';
-    }
-    if (small.length) {
-      html += '<p class="kind">' + (big.length ? 'Short' : 'Blocks') + '</p><div class="tiles">' +
-        small.map(function (v) { return tileHtml(v, key); }).join('') + '</div>';
-    }
-    if (!ids.length) { html += '<p class="note">Nothing in this category fits here.</p>'; }
-
-    html += '</div>';
+    html += '</div></div>';
     host.innerHTML = html;
   }
 
@@ -289,7 +299,19 @@
 
   function drawSheet() {
     var host = $('sheet-host'), key = ui.sheet;
+    if (key === 'BLOCKS' && !ui.sel) { key = ui.sheet = null; }
     if (!key) { host.innerHTML = ''; return; }
+    var scrim = '<button type="button" class="scrim" data-close aria-label="Close"></button>';
+    if (key === 'BLOCKS') {
+      var scroll = host.querySelector('.sheet-body');   // keep the place on a category change
+      var top = scroll ? scroll.scrollTop : 0;
+      host.innerHTML = scrim + '<div class="sheet tall" role="dialog" aria-modal="true" aria-labelledby="sheet-title">' +
+        '<span class="grab" aria-hidden="true"></span>' +
+        '<div class="sheet-head"><div><h3 id="sheet-title">Choose a block</h3><span class="sub">' + esc(slotName(ui.sel)) + '</span></div>' +
+        CLOSE + '</div>' + blockPicker(ui.sel) + '</div>';
+      host.querySelector('.sheet-body').scrollTop = top;
+      return;
+    }
     var panelOf = catalog.PANEL_KEYS.indexOf(key);
     var title, sub, preview, note;
     if (panelOf > -1) {
@@ -308,11 +330,10 @@
         face.build(faceCfg(S, { overlays: false, width: 92 })) + '</span>';
       note = key === 'PANEL_COLOR' ? (light(S[key]) ? 'Text turns black.' : 'Text stays white.') : '';
     }
-    host.innerHTML = '<button type="button" class="scrim" data-close aria-label="Close color picker"></button>' +
-      '<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">' +
+    host.innerHTML = scrim + '<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">' +
       '<span class="grab" aria-hidden="true"></span>' +
       '<div class="sheet-head"><div><h3 id="sheet-title">' + esc(title) + '</h3><span class="sub">' + esc(sub) + '</span></div>' +
-      '<button type="button" class="close" data-close aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#d4d4d4" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
+      CLOSE + '</div>' +
       '<div class="picker"><div class="honey" role="group" aria-label="' + esc(title) + '">' + HONEY.map(function (c) {
         return '<button type="button" data-color="' + c.color + '" aria-label="' + hex(c.color) + '" aria-pressed="' + (c.color === S[key]) +
           '" style="background:' + hex(c.color) + ';left:' + c.left + '%;top:' + c.top + '%"></button>';
@@ -387,8 +408,14 @@
       toTop();
       return;
     }
-    if ((n = closest(e.target, 'data-block'))) { placeBlock(parseInt(n.getAttribute('data-block'), 10)); drawAll(); return; }
-    if ((n = closest(e.target, 'data-cat'))) { ui.cat = n.getAttribute('data-cat'); drawEditor(); return; }
+    if ((n = closest(e.target, 'data-back'))) { ui.sel = null; drawFace(); drawEditor(); toTop(); return; }
+    if ((n = closest(e.target, 'data-block'))) {
+      placeBlock(parseInt(n.getAttribute('data-block'), 10));
+      if (ui.sheet === 'BLOCKS') { ui.sheet = null; }   // picking a block closes the picker
+      drawAll();
+      return;
+    }
+    if ((n = closest(e.target, 'data-cat'))) { ui.cat = n.getAttribute('data-cat'); drawSheet(); return; }
     if ((n = closest(e.target, 'data-sheet'))) { ui.sheet = n.getAttribute('data-sheet'); drawSheet(); return; }
     if ((n = closest(e.target, 'data-layout'))) { setLayout(parseInt(n.getAttribute('data-layout'), 10)); drawAll(); return; }
     if ((n = closest(e.target, 'data-toggle'))) { var k = n.getAttribute('data-toggle'); S[k] = !S[k]; drawAll(); return; }
@@ -415,19 +442,13 @@
     if (t.getAttribute('data-zone') !== null) { S['TZ_ZONE[' + t.getAttribute('data-zone') + ']'] = t.value; drawAll(); }
   });
 
-  // Typing redraws the face and the tiles, not the field being typed in.
+  // Typing redraws the face, not the field being typed in (the block tiles
+  // live in the picker sheet, drawn fresh each time it opens).
   document.addEventListener('input', function (e) {
     var t = e.target;
     if (t.getAttribute('data-text') === null) { return; }
     S['TEXT[' + t.getAttribute('data-text') + ']'] = t.value;
     drawFace();
-    var tiles = document.querySelectorAll('#editor .tiles');
-    Array.prototype.forEach.call(tiles, function (box) {
-      Array.prototype.forEach.call(box.querySelectorAll('[data-block]'), function (b) {
-        var v = parseInt(b.getAttribute('data-block'), 10);
-        if (catalog.TEXT_BLOCKS[v]) { b.outerHTML = tileHtml(v, ui.sel); }
-      });
-    });
     $('code-out').value = code.encode(S);
   });
 
