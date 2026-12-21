@@ -2,7 +2,9 @@
 
 Versions follow `package.json`. Dates are the commit that bumped the version.
 
-## 3.7.0 — 2026-12-18
+## 3.7.0 — 2026-12-21
+
+- **Settings page:** the Face tab lists the blocks on your face in two columns laid out like the face, top to bottom (before, the order looked random); the banner and the round face's strips span both columns. In a block, "Change block" beside its name opens the block catalog in a sheet from the bottom of the screen, which closes once you pick one, and "All blocks" at the top goes back to the list. A block's options (weather icon, leading zero, period and the like) are small switches beside their name, sized like the Panel color row, and so is Units on the Style tab; field labels and boxes match that size too. The page no longer zooms in on a double tap or a missed tap on iPhone.
 
 - **Drawing library:** now built on `@pblkit/pebble-fctx` 1.7 and `@pblkit/pebble-fctx-compiler` 1.3, the maintained fork of pebble-fctx. Shapes touching the top or bottom screen edge fill those rows, and anti-aliasing takes half the memory it did.
 
