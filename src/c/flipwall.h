@@ -1,7 +1,7 @@
 #pragma once
 #include <pebble.h>
-#include <pebble-fctx/fctx.h>
-#include <pebble-fctx/ffont.h>
+#include <@pblkit/pebble-fctx/fctx.h>
+#include <@pblkit/pebble-fctx/ffont.h>
 
 // ---------------------------------------------------------------------------
 // Shared contract for the flip-wall-clock watchface modules.

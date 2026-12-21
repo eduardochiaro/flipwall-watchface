@@ -1,7 +1,7 @@
 {
   "name": "wall-flip",
   "author": "EC apps",
-  "version": "3.6.0",
+  "version": "3.7.0",
   "keywords": [
     "pebble-watchface",
     "flip",
@@ -308,9 +308,9 @@
     }
   },
   "dependencies": {
-    "pebble-fctx": "^1.6.5"
+    "@pblkit/pebble-fctx": "^2.0.0"
   },
   "devDependencies": {
-    "pebble-fctx-compiler": "^1.2.2"
+    "@pblkit/pebble-fctx-compiler": "^2.0.1"
   }
 }

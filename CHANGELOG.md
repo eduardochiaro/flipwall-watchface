@@ -2,6 +2,10 @@
 
 Versions follow `package.json`. Dates are the commit that bumped the version.
 
+## 3.7.0 — 2026-12-18
+
+- **Drawing library:** now built on `@pblkit/pebble-fctx` 1.7 and `@pblkit/pebble-fctx-compiler` 1.3, the maintained fork of pebble-fctx. Shapes touching the top or bottom screen edge fill those rows, and anti-aliasing takes half the memory it did.
+
 ## 3.6.0 — 2026-11-12
 
 - **Fix:** the Precipitation block always read 0mm, even in rain. It shows the rain of the last 15 minutes, which is usually under 1mm, and that was rounded to a whole mm. It now shows tenths ("0.3mm", whole mm from 10mm up) and hundredths of an inch in imperial ("0.01in").
