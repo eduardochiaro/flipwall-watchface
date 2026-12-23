@@ -2,6 +2,10 @@
 
 Versions follow `package.json`. Dates are the commit that bumped the version.
 
+## 3.8.0 — 2026-12-23
+
+- **Permissions:** Wall Flip now tells the new Pebble app what it uses and why. Installing waits only for health, which the Steps block on the default round face reads. The rest is optional, to allow then or when a block first needs it: the weather and air-quality services, and your location. The settings page's font is optional too, but only asked about when installing. Needs the Pebble app 1.18.0.1 or later for the split; older ones ask for everything at once.
+
 ## 3.7.0 — 2026-12-21
 
 - **Settings page:** the Face tab lists the blocks on your face in two columns laid out like the face, top to bottom (before, the order looked random); the banner and the round face's strips span both columns. In a block, "Change block" beside its name opens the block catalog in a sheet from the bottom of the screen, which closes once you pick one, and "All blocks" at the top goes back to the list. A block's options (weather icon, leading zero, period and the like) are small switches beside their name, sized like the Panel color row, and so is Units on the Style tab; field labels and boxes match that size too. The page no longer zooms in on a double tap or a missed tap on iPhone.

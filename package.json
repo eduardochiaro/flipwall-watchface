@@ -1,7 +1,7 @@
 {
   "name": "wall-flip",
   "author": "EC apps",
-  "version": "3.7.0",
+  "version": "3.8.0",
   "keywords": [
     "pebble-watchface",
     "flip",
@@ -43,6 +43,49 @@
     "capabilities": [
       "health",
       "configurable"
+    ],
+    "usesPermissions": [
+      {
+        "name": "Health",
+        "reason": "Steps, distance, heart rate, calories, active minutes and sleep",
+        "required": true
+      },
+      {
+        "name": "Internet",
+        "parameters": {
+          "domains": [
+            "api.open-meteo.com"
+          ]
+        },
+        "reason": "To get the weather, when a block shows it",
+        "required": false
+      },
+      {
+        "name": "Location",
+        "reason": "Weather, sunrise and sunset where you are",
+        "required": false
+      },
+      {
+        "name": "Internet",
+        "parameters": {
+          "domains": [
+            "air-quality-api.open-meteo.com"
+          ]
+        },
+        "reason": "To get the UV index and air quality, when a block shows them",
+        "required": false
+      },
+      {
+        "name": "Internet",
+        "parameters": {
+          "domains": [
+            "fonts.googleapis.com",
+            "fonts.gstatic.com"
+          ]
+        },
+        "reason": "To load the settings page's font",
+        "required": false
+      }
     ],
     "messageKeys": [
       "CONFIG",

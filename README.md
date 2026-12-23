@@ -133,6 +133,9 @@ Only the fields the current layout actually needs are requested, and a layout wi
 
 Readings are refreshed every 30 minutes, cached to the watch's own storage (so a reboot shows real data straight away rather than `--`), and pushed as one packed blob rather than a message key per value. The face repaints only the blocks a change actually touches — a weather push wakes the weather blocks, the minute tick the clocks — which is what keeps a screen full of live data off the battery.
 
+### Permissions
+The new Pebble app asks for health when you install Wall Flip, for the activity blocks. The weather service, the air-quality service and your location are optional: allow them then, or when a weather block first needs them. Until you do, those blocks read `--`. The settings page's font is optional too, but is only asked about when installing; without it the page uses the phone's own font.
+
 ### Share settings
 The **Share Settings** section shows a code for the current face — every block, colour and toggle packed into one 66-character string:
 
